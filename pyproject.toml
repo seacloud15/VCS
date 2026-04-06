@@ -1,0 +1,58 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vcs"
+version = "0.1.0"
+description = "Vehicle Control System — VDA 5050 v3.0.0 AMR Fleet Manager"
+requires-python = ">=3.12"
+dependencies = [
+    # MQTT
+    "aiomqtt>=2.3.0",
+    # Web / API
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "websockets>=13.0",
+    # Schema / Validation
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+    # Database
+    "asyncpg>=0.29.0",
+    "sqlalchemy[asyncio]>=2.0.0",
+    "alembic>=1.13.0",
+    # Cache / Queue
+    "redis[asyncio]>=5.0.0",
+    # State machine
+    "transitions>=0.9.0",
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "structlog>=24.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "pytest-cov>=5.0.0",
+    "httpx>=0.27.0",       # FastAPI 테스트 클라이언트
+    "asyncio-mqtt>=0.16.0", # 테스트용 mock MQTT
+    "ruff>=0.6.0",
+    "mypy>=1.11.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

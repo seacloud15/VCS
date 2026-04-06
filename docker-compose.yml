@@ -1,0 +1,62 @@
+services:
+
+  # ── MQTT Broker (EMQX) ─────────────────────────────────────────────
+  emqx:
+    image: emqx/emqx:5.7
+    container_name: vcs-emqx
+    ports:
+      - "1883:1883"    # MQTT
+      - "8083:8083"    # MQTT over WebSocket
+      - "8084:8084"    # MQTT over WSS
+      - "8883:8883"    # MQTT over TLS
+      - "18083:18083"  # EMQX Dashboard (admin/public)
+    environment:
+      EMQX_NAME: vcs-broker
+      EMQX_LOG__CONSOLE__LEVEL: warning
+    volumes:
+      - emqx_data:/opt/emqx/data
+      - emqx_log:/opt/emqx/log
+    healthcheck:
+      test: ["CMD", "emqx", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── PostgreSQL ─────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: vcs-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: vcs
+      POSTGRES_USER: vcs
+      POSTGRES_PASSWORD: vcs_dev_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vcs"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── Redis ──────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: vcs-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  emqx_data:
+  emqx_log:
+  postgres_data:
+  redis_data:
